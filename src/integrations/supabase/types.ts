@@ -14,7 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      decisions: {
+        Row: {
+          created_at: string
+          decision_label: string
+          full_transcript: Json
+          id: string
+          sharpness_score: number
+          user_id: string
+          verdict: Database["public"]["Enums"]["verdict_type"]
+          verdict_reason: string | null
+          weak_points: Json
+        }
+        Insert: {
+          created_at?: string
+          decision_label: string
+          full_transcript?: Json
+          id?: string
+          sharpness_score?: number
+          user_id: string
+          verdict: Database["public"]["Enums"]["verdict_type"]
+          verdict_reason?: string | null
+          weak_points?: Json
+        }
+        Update: {
+          created_at?: string
+          decision_label?: string
+          full_transcript?: Json
+          id?: string
+          sharpness_score?: number
+          user_id?: string
+          verdict?: Database["public"]["Enums"]["verdict_type"]
+          verdict_reason?: string | null
+          weak_points?: Json
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avg_sharpness: number
+          created_at: string
+          email: string | null
+          id: string
+          monthly_reset_at: string
+          monthly_roasts: number
+          strict_mode: boolean
+          tier: Database["public"]["Enums"]["user_tier"]
+          total_roasts: number
+          updated_at: string
+        }
+        Insert: {
+          avg_sharpness?: number
+          created_at?: string
+          email?: string | null
+          id: string
+          monthly_reset_at?: string
+          monthly_roasts?: number
+          strict_mode?: boolean
+          tier?: Database["public"]["Enums"]["user_tier"]
+          total_roasts?: number
+          updated_at?: string
+        }
+        Update: {
+          avg_sharpness?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          monthly_reset_at?: string
+          monthly_roasts?: number
+          strict_mode?: boolean
+          tier?: Database["public"]["Enums"]["user_tier"]
+          total_roasts?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +97,8 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      user_tier: "free" | "pro"
+      verdict_type: "GO" | "NO-GO"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +225,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      user_tier: ["free", "pro"],
+      verdict_type: ["GO", "NO-GO"],
+    },
   },
 } as const
