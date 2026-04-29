@@ -1,0 +1,103 @@
+import { Link } from "react-router-dom";
+import TopBar from "@/components/TopBar";
+
+export default function Landing() {
+  return (
+    <div className="min-h-screen scanlines">
+      <TopBar />
+      <main className="max-w-[1400px] mx-auto px-6">
+        {/* HERO */}
+        <section className="pt-24 pb-32 grid grid-cols-12 gap-8">
+          <div className="col-span-12 lg:col-span-8">
+            <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-6">
+              [ PRECISION RISK MANAGEMENT AGENT / v1.0 ]
+            </p>
+            <h1 className="font-display text-7xl md:text-9xl leading-[0.85] text-foreground">
+              DON'T TRUST<br />
+              <span className="text-primary">YOURSELF.</span><br />
+              GET ROASTED.
+            </h1>
+            <p className="font-mono text-sm md:text-base text-muted-foreground mt-8 max-w-xl leading-relaxed">
+              A merciless AI agent that pressure-tests your decisions before you make them.
+              Three questions. One verdict. <span className="text-primary">GO</span> or{" "}
+              <span className="text-nogo">NO-GO</span>.
+            </p>
+
+            <div className="mt-10 flex flex-wrap items-center gap-3">
+              <Link
+                to="/auth"
+                className="font-mono text-sm px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 border border-primary"
+              >
+                INITIATE ROAST →
+              </Link>
+              <Link
+                to="/pricing"
+                className="font-mono text-sm px-6 py-3 border border-hairline-bright text-foreground hover:border-primary hover:text-primary"
+              >
+                PRICING
+              </Link>
+            </div>
+          </div>
+
+          <aside className="col-span-12 lg:col-span-4 self-end">
+            <div className="border border-hairline bg-surface p-6">
+              <p className="font-mono text-xs text-muted-foreground mb-4">// THE FRAMEWORK</p>
+              {[
+                ["Q1", "THE WIN", "Best case. Magnitude. Probability.", "text-primary"],
+                ["Q2", "THE REAL", "Most likely. Evidence. Off optimism.", "text-foreground"],
+                ["Q3", "THE HIT", "Worst case. Drawdown. Kill condition.", "text-nogo"],
+              ].map(([k, t, d, c]) => (
+                <div key={k} className="border-t border-hairline py-3 first:border-t-0">
+                  <div className="flex items-baseline gap-3">
+                    <span className="font-mono text-xs text-muted-foreground">{k}</span>
+                    <span className={`font-display text-2xl ${c}`}>{t}</span>
+                  </div>
+                  <p className="font-mono text-xs text-muted-foreground mt-1">{d}</p>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </section>
+
+        {/* WHO */}
+        <section className="border-t border-hairline py-24 grid grid-cols-12 gap-8">
+          <div className="col-span-12 md:col-span-4">
+            <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-4">[ FOR ]</p>
+            <h2 className="font-display text-5xl">PEOPLE WHO MAKE BETS.</h2>
+          </div>
+          <div className="col-span-12 md:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-px bg-hairline border border-hairline">
+            {[
+              ["TRADERS", "Before you click buy. Before you size up. Before FOMO wins."],
+              ["FOUNDERS", "Pivot, hire, raise, quit. Pressure-test the move first."],
+              ["OPERATORS", "Big personal calls. Career moves. Capital allocation."],
+            ].map(([t, d]) => (
+              <div key={t} className="bg-background p-6">
+                <p className="font-display text-2xl text-primary">{t}</p>
+                <p className="font-mono text-xs text-muted-foreground mt-3 leading-relaxed">{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="border-t border-hairline py-32 text-center">
+          <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-6">
+            [ NO MOTIVATION. NO HAND-HOLDING. ONLY EVIDENCE. ]
+          </p>
+          <h2 className="font-display text-6xl md:text-8xl">
+            READY TO BE <span className="text-nogo">WRONG</span>?
+          </h2>
+          <Link
+            to="/auth"
+            className="inline-block mt-10 font-mono text-sm px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            START YOUR FIRST ROAST →
+          </Link>
+        </section>
+      </main>
+      <footer className="border-t border-hairline py-8 text-center font-mono text-xs text-muted-foreground">
+        ROASTER.AI © {new Date().getFullYear()} — built to be uncomfortable.
+      </footer>
+    </div>
+  );
+}
