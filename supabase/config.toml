@@ -2,3 +2,6 @@ project_id = "devxfuojyuyffejvsayo"
 
 [functions.roast]
 verify_jwt = true
+
+[functions.upgrade]
+verify_jwt = true
