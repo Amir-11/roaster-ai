@@ -21,16 +21,12 @@ export default function Roast() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!loading && !user) nav("/auth");
-  }, [user, loading, nav]);
-
-  useEffect(() => {
     if (profile) setStrict(profile.strict_mode);
   }, [profile]);
 
   // Kick off opening message — let the AI own turn 0
   useEffect(() => {
-    if (!user || messages.length > 0 || busy) return;
+    if (messages.length > 0 || busy) return;
     let cancelled = false;
     (async () => {
       setBusy(true);
