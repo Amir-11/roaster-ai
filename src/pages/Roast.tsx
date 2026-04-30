@@ -59,7 +59,7 @@ export default function Roast() {
   }, [messages, busy]);
 
   const checkLimit = () => {
-    if (!profile) return false;
+    if (!profile) return true; // anonymous users: no limit for now
     if (profile.tier === "pro") return true;
     if (profile.monthly_roasts >= 3) {
       setPaywall(true);
