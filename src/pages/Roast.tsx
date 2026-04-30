@@ -21,16 +21,12 @@ export default function Roast() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!loading && !user) nav("/auth");
-  }, [user, loading, nav]);
-
-  useEffect(() => {
     if (profile) setStrict(profile.strict_mode);
   }, [profile]);
 
   // Kick off opening message — let the AI own turn 0
   useEffect(() => {
-    if (!user || messages.length > 0 || busy) return;
+    if (messages.length > 0 || busy) return;
     let cancelled = false;
     (async () => {
       setBusy(true);
@@ -56,14 +52,14 @@ export default function Roast() {
       }
     })();
     return () => { cancelled = true; };
-  }, [user, messages.length, busy]);
+  }, [messages.length, busy]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
   const checkLimit = () => {
-    if (!profile) return false;
+    if (!profile) return true; // anonymous users: no limit for now
     if (profile.tier === "pro") return true;
     if (profile.monthly_roasts >= 3) {
       setPaywall(true);
