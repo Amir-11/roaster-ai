@@ -52,7 +52,7 @@ export default function Roast() {
       }
     })();
     return () => { cancelled = true; };
-  }, [user, messages.length, busy]);
+  }, [messages.length, busy]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
