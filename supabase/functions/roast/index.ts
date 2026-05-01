@@ -169,7 +169,6 @@ Deno.serve(async (req: Request) => {
           ...cleanMessages,
         ],
         response_format: { type: "json_object" },
-        reasoning: { effort: "medium" },
       }),
     });
 
