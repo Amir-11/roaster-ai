@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import TopBar from "@/components/TopBar";
 import DecisionMap from "@/components/DecisionMap";
 import Paywall from "@/components/Paywall";
+import ShareCard from "@/components/ShareCard";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMsg, RoastResponse, RoastState, initialRoastState } from "@/types/roast";
@@ -212,6 +213,7 @@ export default function Roast() {
                     NEW ROAST →
                   </button>
                 </div>
+                <ShareCard state={state} />
               </div>
             )}
           </div>
