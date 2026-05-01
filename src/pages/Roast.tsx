@@ -226,8 +226,8 @@ export default function Roast() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={state.verdict ? "verdict locked. reset to continue." : "type your answer…"}
-                disabled={busy || !!state.verdict}
+                placeholder={state.verdict ? "verdict locked. reset to continue." : busy ? "ROASTER is thinking… you can still type" : "type your answer…"}
+                disabled={!!state.verdict}
                 className="flex-1 bg-transparent border-0 outline-none font-mono text-sm placeholder:text-muted-foreground/50 disabled:opacity-40"
                 autoFocus
               />
