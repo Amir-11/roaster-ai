@@ -153,7 +153,7 @@ export default function Roast() {
                 </p>
               </div>
             ))}
-            {busy && (
+            {busy && messages.some((m) => m.role === "user") && (
               <div className="fade-up">
                 <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-1">» ROASTER</p>
                 <p className="font-mono text-sm text-muted-foreground caret">analyzing</p>
