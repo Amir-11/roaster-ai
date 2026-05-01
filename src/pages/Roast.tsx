@@ -25,35 +25,14 @@ export default function Roast() {
     if (profile) setStrict(profile.strict_mode);
   }, [profile]);
 
-  // Kick off opening message — let the AI own turn 0
+  // Seed opening prompt locally — no AI call until the user actually responds
   useEffect(() => {
-    if (messages.length > 0 || busy) return;
-    let cancelled = false;
-    (async () => {
-      setBusy(true);
-      try {
-        const { data, error } = await supabase.functions.invoke("roast", {
-          body: { messages: [], strict: false },
-        });
-        if (cancelled) return;
-        if (error) throw error;
-        if ((data as any)?.error) throw new Error((data as any).error);
-        const r = data as RoastResponse;
-        setMessages([{ role: "assistant", content: r.message }]);
-        setState((s) => mergeState(s, r));
-      } catch {
-        if (!cancelled) {
-          setMessages([{
-            role: "assistant",
-            content: "State your decision. One line. Action + asset + size. No fluff.",
-          }]);
-        }
-      } finally {
-        if (!cancelled) setBusy(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [messages.length, busy]);
+    if (messages.length > 0) return;
+    setMessages([{
+      role: "assistant",
+      content: "State your decision. One line. Action + asset + size. No fluff.",
+    }]);
+  }, [messages.length]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
