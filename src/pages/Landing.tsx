@@ -1,7 +1,32 @@
 import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 import TopBar from "@/components/TopBar";
+import RoasterAvatar, { AvatarMood } from "@/components/RoasterAvatar";
+
+const ROAST_LINES = [
+  "‘probably’ is not a probability. give me a number.",
+  "‘soon’ is a vibe, not a timeframe.",
+  "you have no kill condition. that's not a trade, it's a prayer.",
+  "size too large. one bad print and you're out of the game.",
+  "convince me you're not the exit liquidity.",
+  "hope is not a strategy. numbers are.",
+];
 
 export default function Landing() {
+  const [line, setLine] = useState(0);
+  const [mood, setMood] = useState<AvatarMood>("idle");
+
+  useEffect(() => {
+    const moods: AvatarMood[] = ["idle", "thinking", "roasting", "nogo", "idle"];
+    let i = 0;
+    const t = setInterval(() => {
+      i = (i + 1) % ROAST_LINES.length;
+      setLine(i);
+      setMood(moods[i % moods.length]);
+    }, 2800);
+    return () => clearInterval(t);
+  }, []);
+
   return (
     <div className="min-h-screen scanlines">
       <TopBar />
@@ -22,6 +47,17 @@ export default function Landing() {
               Three questions. One verdict. <span className="text-primary">GO</span> or{" "}
               <span className="text-nogo">NO-GO</span>.
             </p>
+
+            {/* Live demo strip */}
+            <div className="mt-8 border border-hairline bg-surface p-4 flex items-center gap-4 max-w-xl">
+              <RoasterAvatar mood={mood} size={48} />
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.25em] mb-1">» ROASTER</p>
+                <p key={line} className="font-mono text-sm text-foreground fade-up truncate">
+                  {ROAST_LINES[line]}
+                </p>
+              </div>
+            </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-3">
               <Link
