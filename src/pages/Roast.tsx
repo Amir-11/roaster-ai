@@ -4,10 +4,27 @@ import TopBar from "@/components/TopBar";
 import DecisionMap from "@/components/DecisionMap";
 import Paywall from "@/components/Paywall";
 import ShareCard from "@/components/ShareCard";
+import RoasterAvatar, { AvatarMood } from "@/components/RoasterAvatar";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { ChatMsg, RoastResponse, RoastState, initialRoastState } from "@/types/roast";
 import { toast } from "sonner";
+import { sfx, isMuted, setMuted } from "@/lib/sfx";
+
+const PHASES: Array<{ key: string; label: string }> = [
+  { key: "context", label: "CONTEXT" },
+  { key: "q1", label: "WIN" },
+  { key: "q2", label: "REAL" },
+  { key: "q3", label: "HIT" },
+  { key: "verdict", label: "VERDICT" },
+];
+
+const OPENERS = [
+  "State your decision. One line. Action + asset + size. No fluff.",
+  "Bring the receipts. Action, asset, size — one line.",
+  "Let's see the damage. What are you about to do? One line.",
+  "Convince me you're not the exit liquidity. One line. Action + asset + size.",
+];
 
 export default function Roast() {
   const { user, profile, loading, refreshProfile } = useAuth();
@@ -19,19 +36,18 @@ export default function Roast() {
   const [paywall, setPaywall] = useState(false);
   const [strict, setStrict] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [muted, setMutedState] = useState(isMuted());
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (profile) setStrict(profile.strict_mode);
   }, [profile]);
 
-  // Seed opening prompt locally — no AI call until the user actually responds
+  // Seed opener — picked once per session
   useEffect(() => {
     if (messages.length > 0) return;
-    setMessages([{
-      role: "assistant",
-      content: "State your decision. One line. Action + asset + size. No fluff.",
-    }]);
+    const opener = OPENERS[Math.floor(Math.random() * OPENERS.length)];
+    setMessages([{ role: "assistant", content: opener }]);
   }, [messages.length]);
 
   useEffect(() => {
@@ -39,7 +55,7 @@ export default function Roast() {
   }, [messages, busy]);
 
   const checkLimit = () => {
-    if (!profile) return true; // anonymous users: no limit for now
+    if (!profile) return true;
     if (profile.tier === "pro") return true;
     if (profile.monthly_roasts >= 3) {
       setPaywall(true);
@@ -53,6 +69,7 @@ export default function Roast() {
     if (!text || busy) return;
     if (state.phase === "context" && !checkLimit()) return;
 
+    sfx.send();
     const next: ChatMsg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
     setInput("");
@@ -66,8 +83,14 @@ export default function Roast() {
       if ((data as any)?.error) throw new Error((data as any).error);
       const r = data as RoastResponse;
 
+      sfx.receive();
       setMessages((m) => [...m, { role: "assistant", content: r.message }]);
       setState((s) => mergeState(s, r));
+
+      if (r.new_weak_points?.length) setTimeout(() => sfx.weak(), 250);
+      if (r.verdict_data) {
+        setTimeout(() => (r.verdict_data!.verdict === "GO" ? sfx.go() : sfx.nogo()), 400);
+      }
     } catch (e: any) {
       toast.error(e?.message ?? "Roast engine error");
       setMessages((m) => [...m, { role: "assistant", content: "// signal error. retry." }]);
@@ -76,7 +99,7 @@ export default function Roast() {
     }
   };
 
-  // Save decision once verdict lands
+  // Save on verdict
   useEffect(() => {
     const save = async () => {
       if (!user || saved || !state.verdict) return;
@@ -92,7 +115,6 @@ export default function Roast() {
       });
       if (error) console.error(error);
 
-      // increment counters
       await supabase.from("profiles").update({
         total_roasts: (profile?.total_roasts ?? 0) + 1,
         monthly_roasts: (profile?.monthly_roasts ?? 0) + 1,
@@ -106,6 +128,7 @@ export default function Roast() {
   }, [state.verdict, user, saved]); // eslint-disable-line
 
   const reset = () => {
+    sfx.click();
     setMessages([]);
     setState(initialRoastState);
     setSaved(false);
@@ -117,115 +140,327 @@ export default function Roast() {
     window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
   };
 
+  const toggleMute = () => {
+    const v = !muted;
+    setMuted(v);
+    setMutedState(v);
+    if (!v) sfx.click();
+  };
+
+  // Avatar mood
+  const mood: AvatarMood = state.verdict
+    ? state.verdict.verdict === "GO"
+      ? "go"
+      : "nogo"
+    : busy
+    ? "thinking"
+    : strict
+    ? "roasting"
+    : "idle";
+
+  const phaseIdx = PHASES.findIndex((p) => p.key === state.phase);
+  const sharpness = state.verdict?.final_sharpness ?? state.sharpness;
+
   return (
     <div className="min-h-screen flex flex-col">
       <TopBar />
       <Paywall open={paywall} onClose={() => setPaywall(false)} />
 
-      <main className="flex-1 max-w-[1400px] w-full mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-5 gap-px bg-hairline border border-hairline">
-        {/* LEFT — Interrogation 60% */}
-        <section className="lg:col-span-3 bg-background flex flex-col min-h-[70vh]">
-          <div className="border-b border-hairline px-4 py-3 flex items-center justify-between">
-            <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em]">
-              [ INTERROGATION / PHASE: <span className="text-primary">{state.phase.toUpperCase()}</span> ]
-            </p>
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 md:px-6 py-4 md:py-6">
+        {/* COMMAND HEADER */}
+        <div className="border border-hairline bg-surface mb-px">
+          <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 py-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <RoasterAvatar mood={mood} size={56} />
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.25em]">
+                  » ROASTER {strict && <span className="text-warning">/ STRICT</span>}
+                </p>
+                <p className="font-display text-2xl leading-none truncate">
+                  {state.decision_label || "AWAITING TARGET"}
+                </p>
+              </div>
+            </div>
+
+            {/* Phase ladder */}
+            <div className="flex-1 grid grid-cols-5 gap-px bg-hairline border border-hairline">
+              {PHASES.map((p, i) => {
+                const done = i < phaseIdx;
+                const active = i === phaseIdx;
+                return (
+                  <div
+                    key={p.key}
+                    className={`bg-background px-2 py-2 text-center transition-colors ${
+                      active ? "bg-surface-2" : ""
+                    }`}
+                  >
+                    <p
+                      className={`font-mono text-[9px] tracking-[0.2em] ${
+                        active ? "text-primary" : done ? "text-foreground" : "text-muted-foreground/50"
+                      }`}
+                    >
+                      {done ? "✓" : active ? "●" : "○"} {p.label}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right metrics */}
             <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="font-mono text-[9px] text-muted-foreground tracking-[0.2em]">SHARPNESS</p>
+                <p
+                  className={`font-display text-2xl leading-none ${
+                    sharpness >= 70 ? "text-go" : sharpness >= 40 ? "text-primary" : "text-nogo"
+                  }`}
+                >
+                  {Math.round(sharpness).toString().padStart(2, "0")}
+                  <span className="font-mono text-[10px] text-muted-foreground">/100</span>
+                </p>
+              </div>
+              <button
+                onClick={toggleMute}
+                title={muted ? "Unmute" : "Mute"}
+                className="font-mono text-[10px] px-2 py-1 border border-hairline-bright text-muted-foreground hover:text-primary hover:border-primary"
+              >
+                {muted ? "♪ OFF" : "♪ ON"}
+              </button>
               {profile?.tier === "pro" && (
                 <label className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground cursor-pointer">
-                  <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} className="accent-primary" />
+                  <input
+                    type="checkbox"
+                    checked={strict}
+                    onChange={(e) => setStrict(e.target.checked)}
+                    className="accent-primary"
+                  />
                   STRICT
                 </label>
               )}
-              <button onClick={reset} className="font-mono text-[10px] text-muted-foreground hover:text-nogo tracking-[0.2em]">
+              <button
+                onClick={reset}
+                className="font-mono text-[10px] px-2 py-1 border border-hairline-bright text-muted-foreground hover:text-nogo hover:border-nogo"
+              >
                 [RESET]
               </button>
             </div>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-auto p-6 space-y-6">
-            {messages.map((m, i) => (
-              <div key={i} className="fade-up">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-1">
-                  {m.role === "user" ? "› YOU" : "» ROASTER"}
-                </p>
-                <p className={`font-mono text-sm leading-relaxed whitespace-pre-wrap ${m.role === "user" ? "text-foreground" : "text-foreground"}`}>
-                  {m.content}
-                </p>
-              </div>
-            ))}
-            {busy && messages.some((m) => m.role === "user") && (
-              <div className="fade-up">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-1">» ROASTER</p>
-                <p className="font-mono text-sm text-muted-foreground caret">analyzing</p>
-              </div>
-            )}
+          {/* Sharpness bar */}
+          <div className="h-1 bg-hairline relative overflow-hidden">
+            <div
+              className={`h-full transition-all duration-700 ${
+                sharpness >= 70 ? "bg-go" : sharpness >= 40 ? "bg-primary" : "bg-nogo"
+              }`}
+              style={{ width: `${Math.max(0, Math.min(100, sharpness))}%` }}
+            />
+          </div>
+        </div>
 
-            {state.verdict && (
-              <div className="fade-up border-t border-hairline pt-6 mt-6">
-                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-2">[ FINAL VERDICT ]</p>
-                <div className={`border-2 p-6 ${state.verdict.verdict === "GO" ? "border-go" : "border-nogo"}`}>
-                  <div className="flex items-baseline gap-4">
-                    <span className={`font-display text-7xl ${state.verdict.verdict === "GO" ? "text-go" : "text-nogo"}`}>
-                      {state.verdict.verdict}
-                    </span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      SHARPNESS {state.verdict.final_sharpness}/100
-                    </span>
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-px bg-hairline border border-hairline">
+          {/* LEFT — Interrogation */}
+          <section className="lg:col-span-3 bg-background flex flex-col min-h-[70vh]">
+            <div ref={scrollRef} className="flex-1 overflow-auto p-6 space-y-6">
+              {messages.map((m, i) => (
+                <MessageBubble key={i} msg={m} mood={mood} muted={muted} />
+              ))}
+
+              {busy && messages.some((m) => m.role === "user") && (
+                <div className="fade-up flex items-start gap-3">
+                  <RoasterAvatar mood="thinking" size={36} />
+                  <div className="flex-1">
+                    <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-1">
+                      » ROASTER
+                    </p>
+                    <p className="font-mono text-sm text-muted-foreground caret">analyzing</p>
                   </div>
-                  <p className="font-mono text-sm mt-4 leading-relaxed">{state.verdict.reason}</p>
-                  {state.verdict.conditions?.length > 0 && (
-                    <>
-                      <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mt-4 mb-2">REQUIRED CONDITIONS</p>
-                      <ul className="space-y-1">
-                        {state.verdict.conditions.map((c, i) => (
-                          <li key={i} className="font-mono text-xs flex gap-2"><span className="text-primary">›</span>{c}</li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
                 </div>
-                <div className="flex gap-2 mt-4">
-                  <button onClick={shareOnX} className="font-mono text-xs px-4 py-2 border border-hairline-bright hover:border-primary hover:text-primary">
-                    SHARE ON X
-                  </button>
-                  <button onClick={reset} className="font-mono text-xs px-4 py-2 border border-hairline-bright hover:border-primary hover:text-primary">
-                    NEW ROAST →
-                  </button>
-                </div>
-                <ShareCard state={state} />
-              </div>
-            )}
-          </div>
+              )}
 
-          <div className="border-t border-hairline p-3 bg-surface">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-primary text-sm">›</span>
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
-                placeholder={state.verdict ? "verdict locked. reset to continue." : busy ? "ROASTER is thinking… you can still type" : "type your answer…"}
-                disabled={!!state.verdict}
-                className="flex-1 bg-transparent border-0 outline-none font-mono text-sm placeholder:text-muted-foreground/50 disabled:opacity-40"
-                autoFocus
-              />
-              <button
-                onClick={send}
-                disabled={busy || !!state.verdict || !input.trim()}
-                className="font-mono text-xs px-3 py-1.5 bg-primary text-primary-foreground disabled:opacity-30"
-              >
-                SEND ⏎
-              </button>
+              {/* Weak points stream */}
+              {state.weak_points.length > 0 && !state.verdict && (
+                <div className="fade-up border-t border-hairline pt-4">
+                  <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-2">
+                    [ FLAGS DETECTED · {state.weak_points.length} ]
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {state.weak_points.map((w, i) => (
+                      <span
+                        key={i}
+                        className="font-mono text-[10px] px-2 py-1 border border-nogo/40 text-nogo bg-nogo/5 fade-up"
+                        style={{ animationDelay: `${i * 50}ms` }}
+                      >
+                        ⚠ {w}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {state.verdict && (
+                <div className="fade-up border-t border-hairline pt-6 mt-6">
+                  <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-2">
+                    [ FINAL VERDICT ]
+                  </p>
+                  <div
+                    className={`relative border-2 p-6 overflow-hidden ${
+                      state.verdict.verdict === "GO" ? "border-go" : "border-nogo"
+                    }`}
+                  >
+                    <div
+                      className="absolute inset-0 opacity-[0.04] pointer-events-none"
+                      style={{
+                        background: `repeating-linear-gradient(45deg, currentColor 0 1px, transparent 1px 14px)`,
+                        color: state.verdict.verdict === "GO" ? "hsl(var(--go))" : "hsl(var(--nogo))",
+                      }}
+                    />
+                    <div className="flex items-baseline gap-4 relative">
+                      <span
+                        className={`font-display text-7xl ${
+                          state.verdict.verdict === "GO" ? "text-go" : "text-nogo"
+                        }`}
+                      >
+                        {state.verdict.verdict}
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground">
+                        SHARPNESS {state.verdict.final_sharpness}/100
+                      </span>
+                    </div>
+                    <p className="font-mono text-sm mt-4 leading-relaxed relative">{state.verdict.reason}</p>
+                    {state.verdict.conditions?.length > 0 && (
+                      <div className="relative">
+                        <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mt-4 mb-2">
+                          REQUIRED CONDITIONS
+                        </p>
+                        <ul className="space-y-1">
+                          {state.verdict.conditions.map((c, i) => (
+                            <li key={i} className="font-mono text-xs flex gap-2">
+                              <span className="text-primary">›</span>
+                              {c}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2 mt-4">
+                    <button
+                      onClick={shareOnX}
+                      className="font-mono text-xs px-4 py-2 border border-hairline-bright hover:border-primary hover:text-primary"
+                    >
+                      SHARE ON X
+                    </button>
+                    <button
+                      onClick={reset}
+                      className="font-mono text-xs px-4 py-2 border border-hairline-bright hover:border-primary hover:text-primary"
+                    >
+                      NEW ROAST →
+                    </button>
+                  </div>
+                  <ShareCard state={state} />
+                </div>
+              )}
             </div>
-          </div>
-        </section>
 
-        {/* RIGHT — Map 40% */}
-        <aside className="lg:col-span-2 bg-background">
-          <DecisionMap state={state} />
-        </aside>
+            {/* Input */}
+            <div className="border-t border-hairline p-3 bg-surface">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-primary text-sm">›</span>
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (e.target.value.length > input.length) sfx.type();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      send();
+                    }
+                  }}
+                  placeholder={
+                    state.verdict
+                      ? "verdict locked. reset to continue."
+                      : busy
+                      ? "ROASTER is thinking… you can still type"
+                      : "type your answer…"
+                  }
+                  disabled={!!state.verdict}
+                  className="flex-1 bg-transparent border-0 outline-none font-mono text-sm placeholder:text-muted-foreground/50 disabled:opacity-40"
+                  autoFocus
+                />
+                <button
+                  onClick={send}
+                  disabled={busy || !!state.verdict || !input.trim()}
+                  className="font-mono text-xs px-3 py-1.5 bg-primary text-primary-foreground disabled:opacity-30 hover:bg-primary/90 transition-colors"
+                >
+                  SEND ⏎
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* RIGHT — Map */}
+          <aside className="lg:col-span-2 bg-background">
+            <DecisionMap state={state} />
+          </aside>
+        </div>
       </main>
+    </div>
+  );
+}
+
+// ── Message bubble with typewriter for assistant messages ────────────────────
+function MessageBubble({
+  msg,
+  mood,
+  muted,
+}: {
+  msg: ChatMsg;
+  mood: AvatarMood;
+  muted: boolean;
+}) {
+  const isUser = msg.role === "user";
+  const [shown, setShown] = useState(isUser ? msg.content : "");
+
+  useEffect(() => {
+    if (isUser) {
+      setShown(msg.content);
+      return;
+    }
+    setShown("");
+    let i = 0;
+    const id = setInterval(() => {
+      i += 2;
+      setShown(msg.content.slice(0, i));
+      if (i % 6 === 0 && !muted) sfx.type();
+      if (i >= msg.content.length) clearInterval(id);
+    }, 18);
+    return () => clearInterval(id);
+  }, [msg.content, isUser, muted]);
+
+  return (
+    <div className="fade-up flex items-start gap-3">
+      {isUser ? (
+        <div className="w-9 h-9 shrink-0 border border-hairline-bright bg-surface flex items-center justify-center font-mono text-[10px] text-muted-foreground">
+          YOU
+        </div>
+      ) : (
+        <RoasterAvatar mood={mood} size={36} />
+      )}
+      <div className="flex-1 min-w-0">
+        <p className="font-mono text-[10px] text-muted-foreground tracking-[0.2em] mb-1">
+          {isUser ? "› YOU" : "» ROASTER"}
+        </p>
+        <p
+          className={`font-mono text-sm leading-relaxed whitespace-pre-wrap ${
+            isUser ? "text-foreground" : "text-foreground"
+          }`}
+        >
+          {shown}
+        </p>
+      </div>
     </div>
   );
 }
