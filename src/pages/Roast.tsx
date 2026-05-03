@@ -169,15 +169,26 @@ export default function Roast() {
       <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 md:px-6 py-4 md:py-6">
         {/* COMMAND HEADER */}
         <div className="border border-hairline bg-surface mb-px">
-          <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 py-3">
+          <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 px-3 sm:px-4 py-3">
             <div className="flex items-center gap-3 min-w-0">
-              <RoasterAvatar mood={mood} size={56} />
-              <div className="min-w-0">
+              <RoasterAvatar mood={mood} size={48} />
+              <div className="min-w-0 flex-1">
                 <p className="font-mono text-[10px] text-muted-foreground tracking-[0.25em]">
                   » ROASTER {strict && <span className="text-warning">/ STRICT</span>}
                 </p>
-                <p className="font-display text-2xl leading-none truncate">
+                <p className="font-display text-lg sm:text-2xl leading-none truncate">
                   {state.decision_label || "AWAITING TARGET"}
+                </p>
+              </div>
+              {/* Mobile metrics */}
+              <div className="text-right lg:hidden shrink-0">
+                <p className="font-mono text-[9px] text-muted-foreground tracking-[0.2em]">SHARP</p>
+                <p
+                  className={`font-display text-xl leading-none ${
+                    sharpness >= 70 ? "text-go" : sharpness >= 40 ? "text-primary" : "text-nogo"
+                  }`}
+                >
+                  {Math.round(sharpness).toString().padStart(2, "0")}
                 </p>
               </div>
             </div>
@@ -190,12 +201,12 @@ export default function Roast() {
                 return (
                   <div
                     key={p.key}
-                    className={`bg-background px-2 py-2 text-center transition-colors ${
+                    className={`bg-background px-1 sm:px-2 py-2 text-center transition-colors ${
                       active ? "bg-surface-2" : ""
                     }`}
                   >
                     <p
-                      className={`font-mono text-[9px] tracking-[0.2em] ${
+                      className={`font-mono text-[8px] sm:text-[9px] tracking-[0.15em] sm:tracking-[0.2em] ${
                         active ? "text-primary" : done ? "text-foreground" : "text-muted-foreground/50"
                       }`}
                     >
@@ -207,8 +218,8 @@ export default function Roast() {
             </div>
 
             {/* Right metrics */}
-            <div className="flex items-center gap-3">
-              <div className="text-right">
+            <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-3 flex-wrap">
+              <div className="text-right hidden lg:block">
                 <p className="font-mono text-[9px] text-muted-foreground tracking-[0.2em]">SHARPNESS</p>
                 <p
                   className={`font-display text-2xl leading-none ${
