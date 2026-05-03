@@ -95,13 +95,75 @@ export default function Landing() {
           </aside>
         </section>
 
-        {/* WHO */}
-        <section className="border-t border-hairline py-24 grid grid-cols-12 gap-8">
-          <div className="col-span-12 md:col-span-4">
-            <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-4">[ FOR ]</p>
-            <h2 className="font-display text-5xl">PEOPLE WHO MAKE BETS.</h2>
+        {/* MEET ROASTER */}
+        <section className="border-t border-hairline py-16 sm:py-24 grid grid-cols-12 gap-6 sm:gap-8">
+          <div className="col-span-12 md:col-span-5 flex md:block items-start gap-4">
+            <div className="shrink-0">
+              <RoasterAvatar mood="roasting" size={120} />
+            </div>
+            <div>
+              <p className="font-mono text-[10px] sm:text-xs text-muted-foreground tracking-[0.3em] mb-2 sm:mb-4 mt-2 md:mt-6">
+                [ MEET ROASTER ]
+              </p>
+              <h2 className="font-display text-3xl sm:text-5xl leading-tight">
+                YOUR <span className="text-primary">ANTI-HYPE</span> AGENT.
+              </h2>
+            </div>
           </div>
-          <div className="col-span-12 md:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-px bg-hairline border border-hairline">
+          <div className="col-span-12 md:col-span-7 space-y-4 sm:space-y-5">
+            <p className="font-mono text-sm sm:text-base text-foreground leading-relaxed">
+              ROASTER is an AI built for one job: <span className="text-primary">stress-test the bets you're about to make</span>.
+              Trades, pivots, hires, quits, big spends — anything reversible only at high cost.
+            </p>
+            <p className="font-mono text-sm text-muted-foreground leading-relaxed">
+              No therapy. No vibes. No "you got this." It cross-examines you in three rounds —
+              <span className="text-foreground"> the win, the real, the hit</span> — flags every weak point,
+              and ships a final <span className="text-go">GO</span> / <span className="text-nogo">NO-GO</span> verdict
+              with required conditions.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-hairline border border-hairline mt-4">
+              {[
+                ["3 ROUNDS", "Win · Real · Hit"],
+                ["1 VERDICT", "GO or NO-GO"],
+                ["0 VIBES", "Evidence only"],
+              ].map(([t, d]) => (
+                <div key={t} className="bg-background p-4">
+                  <p className="font-display text-xl text-primary">{t}</p>
+                  <p className="font-mono text-[11px] text-muted-foreground mt-1">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section className="border-t border-hairline py-16 sm:py-24">
+          <p className="font-mono text-[10px] sm:text-xs text-muted-foreground tracking-[0.3em] mb-6 sm:mb-10">
+            [ HOW IT WORKS / 60 SECONDS ]
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-px bg-hairline border border-hairline">
+            {[
+              ["01", "DROP THE PLAN", "One line. Action + asset + size. No essays."],
+              ["02", "GET INTERROGATED", "ROASTER probes win, base case, and worst case."],
+              ["03", "WATCH THE FLAGS", "Weak points stream live. Sharpness score updates."],
+              ["04", "GET THE VERDICT", "GO / NO-GO with conditions. Share or save."],
+            ].map(([n, t, d]) => (
+              <div key={n} className="bg-background p-5">
+                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.3em]">{n}</p>
+                <p className="font-display text-xl sm:text-2xl text-foreground mt-2">{t}</p>
+                <p className="font-mono text-xs text-muted-foreground mt-2 leading-relaxed">{d}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* WHO */}
+        <section className="border-t border-hairline py-16 sm:py-24 grid grid-cols-12 gap-6 sm:gap-8">
+          <div className="col-span-12 md:col-span-4">
+            <p className="font-mono text-[10px] sm:text-xs text-muted-foreground tracking-[0.3em] mb-4">[ FOR ]</p>
+            <h2 className="font-display text-4xl sm:text-5xl">PEOPLE WHO MAKE BETS.</h2>
+          </div>
+          <div className="col-span-12 md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-px bg-hairline border border-hairline">
             {[
               ["TRADERS", "Before you click buy. Before you size up. Before FOMO wins."],
               ["FOUNDERS", "Pivot, hire, raise, quit. Pressure-test the move first."],
