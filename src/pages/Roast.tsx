@@ -82,7 +82,17 @@ export default function Roast() {
 
     try {
       const { data, error } = await supabase.functions.invoke("roast", {
-        body: { messages: next, strict: profile?.tier === "pro" ? strict : false },
+        body: {
+          messages: next,
+          strict: profile?.tier === "pro" ? strict : false,
+          prefs: {
+            language: profile?.language ?? "en",
+            domain,
+            tone: profile?.tone ?? "sharp",
+            displayName: profile?.display_name ?? null,
+            aboutMe: profile?.about_me ?? null,
+          },
+        },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
