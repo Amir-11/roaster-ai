@@ -281,6 +281,27 @@ export default function Roast() {
               style={{ width: `${Math.max(0, Math.min(100, sharpness))}%` }}
             />
           </div>
+
+          {/* Domain selector — only before first answer */}
+          {state.phase === "context" && !messages.some((m) => m.role === "user") && (
+            <div className="border-t border-hairline px-3 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-[0.25em] shrink-0">DOMAIN ›</span>
+              {DOMAINS.map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => { setDomain(d.id); sfx.click(); }}
+                  className={`font-mono text-[10px] px-2 py-1 border shrink-0 transition-colors ${
+                    domain === d.id
+                      ? "border-primary text-primary bg-primary/5"
+                      : "border-hairline-bright text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={d.hint}
+                >
+                  {d.label.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-px bg-hairline border border-hairline">
