@@ -38,10 +38,14 @@ export default function Roast() {
   const [strict, setStrict] = useState(false);
   const [saved, setSaved] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
+  const [domain, setDomain] = useState<DomainId>("generic");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (profile) setStrict(profile.strict_mode);
+    if (profile) {
+      setStrict(profile.strict_mode);
+      setDomain((profile.default_domain as DomainId) ?? "generic");
+    }
   }, [profile]);
 
   // Seed opener — picked once per session
