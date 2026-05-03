@@ -11,6 +11,7 @@ export default function TopBar() {
     { to: "/roast", label: "ROAST" },
     { to: "/journal", label: "JOURNAL" },
     { to: "/pricing", label: "PRICING" },
+    { to: "/settings", label: "SETTINGS" },
   ];
 
   const signOut = async () => {

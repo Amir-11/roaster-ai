@@ -9,6 +9,7 @@ import Roast from "./pages/Roast";
 import Journal from "./pages/Journal";
 import Pricing from "./pages/Pricing";
 import NotFound from "./pages/NotFound";
+import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
 
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/roast" element={<Roast />} />
           <Route path="/journal" element={<Journal />} />
           <Route path="/pricing" element={<Pricing />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
