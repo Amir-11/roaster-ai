@@ -145,4 +145,15 @@
   .border-hairline-bright { border-color: hsl(var(--hairline-bright)); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .input-line {
+    width: 100%;
+    background: transparent;
+    border: 1px solid hsl(var(--hairline-bright));
+    padding: 0.55rem 0.7rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875rem;
+    color: hsl(var(--foreground));
+    outline: none;
+  }
+  .input-line:focus { border-color: hsl(var(--primary)); }
 }

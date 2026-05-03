@@ -52,38 +52,56 @@ export type Database = {
       }
       profiles: {
         Row: {
+          about_me: string | null
+          avatar_url: string | null
           avg_sharpness: number
           created_at: string
+          default_domain: string
+          display_name: string | null
           email: string | null
           id: string
+          language: string
           monthly_reset_at: string
           monthly_roasts: number
           strict_mode: boolean
           tier: Database["public"]["Enums"]["user_tier"]
+          tone: string
           total_roasts: number
           updated_at: string
         }
         Insert: {
+          about_me?: string | null
+          avatar_url?: string | null
           avg_sharpness?: number
           created_at?: string
+          default_domain?: string
+          display_name?: string | null
           email?: string | null
           id: string
+          language?: string
           monthly_reset_at?: string
           monthly_roasts?: number
           strict_mode?: boolean
           tier?: Database["public"]["Enums"]["user_tier"]
+          tone?: string
           total_roasts?: number
           updated_at?: string
         }
         Update: {
+          about_me?: string | null
+          avatar_url?: string | null
           avg_sharpness?: number
           created_at?: string
+          default_domain?: string
+          display_name?: string | null
           email?: string | null
           id?: string
+          language?: string
           monthly_reset_at?: string
           monthly_roasts?: number
           strict_mode?: boolean
           tier?: Database["public"]["Enums"]["user_tier"]
+          tone?: string
           total_roasts?: number
           updated_at?: string
         }

@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatMsg, RoastResponse, RoastState, initialRoastState } from "@/types/roast";
 import { toast } from "sonner";
 import { sfx, isMuted, setMuted } from "@/lib/sfx";
+import { DOMAINS, type DomainId } from "@/lib/prefs";
 
 const PHASES: Array<{ key: string; label: string }> = [
   { key: "context", label: "CONTEXT" },
@@ -37,10 +38,14 @@ export default function Roast() {
   const [strict, setStrict] = useState(false);
   const [saved, setSaved] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
+  const [domain, setDomain] = useState<DomainId>("generic");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (profile) setStrict(profile.strict_mode);
+    if (profile) {
+      setStrict(profile.strict_mode);
+      setDomain((profile.default_domain as DomainId) ?? "generic");
+    }
   }, [profile]);
 
   // Seed opener — picked once per session
@@ -77,7 +82,17 @@ export default function Roast() {
 
     try {
       const { data, error } = await supabase.functions.invoke("roast", {
-        body: { messages: next, strict: profile?.tier === "pro" ? strict : false },
+        body: {
+          messages: next,
+          strict: profile?.tier === "pro" ? strict : false,
+          prefs: {
+            language: profile?.language ?? "en",
+            domain,
+            tone: profile?.tone ?? "sharp",
+            displayName: profile?.display_name ?? null,
+            aboutMe: profile?.about_me ?? null,
+          },
+        },
       });
       if (error) throw error;
       if ((data as any)?.error) throw new Error((data as any).error);
@@ -266,6 +281,27 @@ export default function Roast() {
               style={{ width: `${Math.max(0, Math.min(100, sharpness))}%` }}
             />
           </div>
+
+          {/* Domain selector — only before first answer */}
+          {state.phase === "context" && !messages.some((m) => m.role === "user") && (
+            <div className="border-t border-hairline px-3 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+              <span className="font-mono text-[9px] text-muted-foreground tracking-[0.25em] shrink-0">DOMAIN ›</span>
+              {DOMAINS.map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => { setDomain(d.id); sfx.click(); }}
+                  className={`font-mono text-[10px] px-2 py-1 border shrink-0 transition-colors ${
+                    domain === d.id
+                      ? "border-primary text-primary bg-primary/5"
+                      : "border-hairline-bright text-muted-foreground hover:text-foreground"
+                  }`}
+                  title={d.hint}
+                >
+                  {d.label.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-px bg-hairline border border-hairline">
