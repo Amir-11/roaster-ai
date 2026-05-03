@@ -30,14 +30,14 @@ export default function Landing() {
   return (
     <div className="min-h-screen scanlines">
       <TopBar />
-      <main className="max-w-[1400px] mx-auto px-6">
+      <main className="max-w-[1400px] mx-auto px-4 sm:px-6">
         {/* HERO */}
-        <section className="pt-24 pb-32 grid grid-cols-12 gap-8">
+        <section className="pt-12 sm:pt-24 pb-16 sm:pb-32 grid grid-cols-12 gap-6 sm:gap-8">
           <div className="col-span-12 lg:col-span-8">
-            <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-6">
+            <p className="font-mono text-[10px] sm:text-xs text-muted-foreground tracking-[0.3em] mb-4 sm:mb-6">
               [ PRECISION RISK MANAGEMENT AGENT / v1.0 ]
             </p>
-            <h1 className="font-display text-7xl md:text-9xl leading-[0.85] text-foreground">
+            <h1 className="font-display text-5xl sm:text-7xl md:text-9xl leading-[0.9] sm:leading-[0.85] text-foreground">
               DON'T TRUST<br />
               <span className="text-primary">YOURSELF.</span><br />
               GET ROASTED.
