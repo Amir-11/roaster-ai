@@ -178,16 +178,16 @@ export default function Landing() {
         </section>
 
         {/* CTA */}
-        <section className="border-t border-hairline py-32 text-center">
-          <p className="font-mono text-xs text-muted-foreground tracking-[0.3em] mb-6">
+        <section className="border-t border-hairline py-20 sm:py-32 text-center">
+          <p className="font-mono text-[10px] sm:text-xs text-muted-foreground tracking-[0.3em] mb-4 sm:mb-6">
             [ NO MOTIVATION. NO HAND-HOLDING. ONLY EVIDENCE. ]
           </p>
-          <h2 className="font-display text-6xl md:text-8xl">
+          <h2 className="font-display text-4xl sm:text-6xl md:text-8xl">
             READY TO BE <span className="text-nogo">WRONG</span>?
           </h2>
           <Link
             to="/auth"
-            className="inline-block mt-10 font-mono text-sm px-8 py-4 bg-primary text-primary-foreground hover:bg-primary/90"
+            className="inline-block mt-8 sm:mt-10 font-mono text-sm px-6 sm:px-8 py-3 sm:py-4 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             START YOUR FIRST ROAST →
           </Link>
