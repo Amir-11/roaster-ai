@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ChatMsg, RoastResponse, RoastState, initialRoastState } from "@/types/roast";
 import { toast } from "sonner";
 import { sfx, isMuted, setMuted } from "@/lib/sfx";
+import { DOMAINS, type DomainId } from "@/lib/prefs";
 
 const PHASES: Array<{ key: string; label: string }> = [
   { key: "context", label: "CONTEXT" },
