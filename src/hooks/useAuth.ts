@@ -11,6 +11,12 @@ export type Profile = {
   monthly_reset_at: string;
   avg_sharpness: number;
   strict_mode: boolean;
+  display_name: string | null;
+  avatar_url: string | null;
+  language: string;
+  default_domain: string;
+  tone: string;
+  about_me: string | null;
 };
 
 export function useAuth() {
