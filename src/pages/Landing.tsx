@@ -75,7 +75,40 @@ export default function Landing() {
             </div>
           </div>
 
-          <aside className="col-span-12 lg:col-span-4 self-end">
+          <aside className="col-span-12 lg:col-span-4 flex flex-col gap-4">
+            {/* Status panel */}
+            <div className="border border-hairline bg-surface p-5">
+              <div className="flex items-center justify-between mb-4">
+                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.3em]">// SYSTEM STATUS</p>
+                <span className="flex items-center gap-1.5 font-mono text-[10px] text-go">
+                  <span className="w-1.5 h-1.5 rounded-full bg-go animate-pulse" /> ONLINE
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-px bg-hairline border border-hairline">
+                {[
+                  ["UPTIME", "99.9%"],
+                  ["LATENCY", "~2s"],
+                  ["BIAS", "0%"],
+                ].map(([k, v]) => (
+                  <div key={k} className="bg-background p-3 text-center">
+                    <p className="font-display text-lg text-primary leading-none">{v}</p>
+                    <p className="font-mono text-[9px] text-muted-foreground tracking-[0.2em] mt-1">{k}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 pt-4 border-t border-hairline">
+                <p className="font-mono text-[10px] text-muted-foreground tracking-[0.25em] mb-2">» LAST VERDICT</p>
+                <div className="flex items-baseline gap-3">
+                  <span className="font-display text-3xl text-nogo">NO-GO</span>
+                  <span className="font-mono text-[10px] text-muted-foreground">SHARPNESS 34/100</span>
+                </div>
+                <p className="font-mono text-[11px] text-muted-foreground mt-2 leading-relaxed">
+                  "no kill condition. no base rate. that's a prayer, not a plan."
+                </p>
+              </div>
+            </div>
+
+            {/* Framework */}
             <div className="border border-hairline bg-surface p-6">
               <p className="font-mono text-xs text-muted-foreground mb-4">// THE FRAMEWORK</p>
               {[
