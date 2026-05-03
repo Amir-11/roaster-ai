@@ -143,4 +143,6 @@
   .text-warning { color: hsl(var(--warning)); }
   .border-hairline { border-color: hsl(var(--hairline)); }
   .border-hairline-bright { border-color: hsl(var(--hairline-bright)); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }
