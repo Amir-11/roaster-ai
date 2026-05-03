@@ -270,8 +270,8 @@ export default function Roast() {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-px bg-hairline border border-hairline">
           {/* LEFT — Interrogation */}
-          <section className="lg:col-span-3 bg-background flex flex-col min-h-[70vh]">
-            <div ref={scrollRef} className="flex-1 overflow-auto p-6 space-y-6">
+          <section className="lg:col-span-3 bg-background flex flex-col min-h-[60vh] lg:min-h-[70vh]">
+            <div ref={scrollRef} className="flex-1 overflow-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
               {messages.map((m, i) => (
                 <MessageBubble key={i} msg={m} mood={mood} muted={muted} />
               ))}
