@@ -158,13 +158,13 @@ const POS = {
 };
 
 function Scene({ state, mobile }: { state: RoastState; mobile: boolean }) {
-  const winActive = state.win_active || !!state.win_label || !!state.win;
-  const realActive = state.real_active || !!state.real_label || !!state.real;
-  const hitActive = state.hit_active || !!state.hit_label || !!state.hit;
+  const winActive = !!state.win_active || !!state.win_label;
+  const realActive = !!state.real_active || !!state.real_label;
+  const hitActive = !!state.hit_active || !!state.hit_label;
 
-  const winLabel = state.win_label || state.win?.label;
-  const realLabel = state.real_label || state.real?.label;
-  const hitLabel = state.hit_label || state.hit?.label;
+  const winLabel = state.win_label;
+  const realLabel = state.real_label;
+  const hitLabel = state.hit_label;
 
   const isGo = state.verdict?.verdict === "GO";
   const isNoGo = state.verdict?.verdict === "NO-GO";
