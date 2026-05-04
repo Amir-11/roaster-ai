@@ -16,10 +16,17 @@ export type Database = {
     Tables: {
       decisions: {
         Row: {
+          condition: string | null
           created_at: string
           decision_label: string
+          diagnosis: string | null
+          domain: string
+          fatal_flaw: string | null
           full_transcript: Json
           id: string
+          mode: string
+          one_thing_to_change: string | null
+          outcome: string | null
           sharpness_score: number
           user_id: string
           verdict: Database["public"]["Enums"]["verdict_type"]
@@ -27,10 +34,17 @@ export type Database = {
           weak_points: Json
         }
         Insert: {
+          condition?: string | null
           created_at?: string
           decision_label: string
+          diagnosis?: string | null
+          domain?: string
+          fatal_flaw?: string | null
           full_transcript?: Json
           id?: string
+          mode?: string
+          one_thing_to_change?: string | null
+          outcome?: string | null
           sharpness_score?: number
           user_id: string
           verdict: Database["public"]["Enums"]["verdict_type"]
@@ -38,10 +52,17 @@ export type Database = {
           weak_points?: Json
         }
         Update: {
+          condition?: string | null
           created_at?: string
           decision_label?: string
+          diagnosis?: string | null
+          domain?: string
+          fatal_flaw?: string | null
           full_transcript?: Json
           id?: string
+          mode?: string
+          one_thing_to_change?: string | null
+          outcome?: string | null
           sharpness_score?: number
           user_id?: string
           verdict?: Database["public"]["Enums"]["verdict_type"]
@@ -61,6 +82,7 @@ export type Database = {
           email: string | null
           id: string
           language: string
+          monthly_postmortems: number
           monthly_reset_at: string
           monthly_roasts: number
           strict_mode: boolean
@@ -79,6 +101,7 @@ export type Database = {
           email?: string | null
           id: string
           language?: string
+          monthly_postmortems?: number
           monthly_reset_at?: string
           monthly_roasts?: number
           strict_mode?: boolean
@@ -97,6 +120,7 @@ export type Database = {
           email?: string | null
           id?: string
           language?: string
+          monthly_postmortems?: number
           monthly_reset_at?: string
           monthly_roasts?: number
           strict_mode?: boolean
@@ -112,7 +136,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      total_decisions_count: { Args: never; Returns: number }
     }
     Enums: {
       user_tier: "free" | "pro"
