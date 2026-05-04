@@ -17,6 +17,7 @@ export type Profile = {
   default_domain: string;
   tone: string;
   about_me: string | null;
+  monthly_postmortems: number;
 };
 
 export function useAuth() {
