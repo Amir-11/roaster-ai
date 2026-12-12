@@ -1,6 +1,7 @@
 # Roaster AI
 
-AI-powered critique and profile roasting web application with instant structured feedback.
+AI-powered roasting and witty critique generator built with TypeScript and LLM workflows.
 
-### Stack
-- **Core:** TypeScript, React, LLM APIs, Tailwind CSS
+## Stack
+- **Core:** TypeScript, React, Tailwind CSS
+- **AI:** Prompt orchestration & structured LLM responses
